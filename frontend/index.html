@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Analytics | Tactical Intelligence Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #04060d;
+            --bg2: #070b14;
+            --red: #ff2d2d;
+            --red-dim: rgba(255,45,45,0.15);
+            --red-glow: rgba(255,45,45,0.4);
+            --blue: #1a6bff;
+            --blue-dim: rgba(26,107,255,0.12);
+            --text: #c8d8f0;
+            --text-dim: #3d5070;
+            --text-bright: #e8f0ff;
+            --border: rgba(255,255,255,0.05);
+            --border-red: rgba(255,45,45,0.2);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #1a2035; border-radius:3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--red); }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            cursor: auto;
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor {
+            width: 12px; height: 12px;
+            background: var(--red);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%,-50%);
+            transition: transform 0.1s, width 0.2s, height 0.2s;
+            mix-blend-mode: screen;
+        }
+        .cursor-ring {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(255,45,45,0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%,-50%);
+            transition: transform 0.18s ease, width 0.2s, height 0.2s;
+        }
+
+        /* ===== CANVAS BG ===== */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 6%;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            background: rgba(4,6,13,0.7);
+        }
+
+        .logo {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px; height: 32px;
+            border: 1px solid var(--red);
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: var(--red);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%,100% { opacity:1; transform:scale(1); }
+            50% { opacity:0.6; transform:scale(0.85); }
+        }
+
+        .logo span { color: var(--red); }
+
+        .nav-center {
+            display: flex;
+            gap: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-dim);
+            padding: 8px 16px;
+            border: 1px solid transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-bright);
+            border-color: var(--border-red);
+            background: var(--red-dim);
+        }
+
+        .nav-link.active {
+            color: var(--red);
+            border-color: var(--border-red);
+            background: var(--red-dim);
+        }
+
+        .nav-right { display: flex; gap: 12px; align-items: center; }
+
+        .status-dot {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        .status-dot::before {
+            content: '';
+            width: 7px; height: 7px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00ff88;
+            animation: blink 1.5s ease infinite;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity:1; }
+            50% { opacity:0.3; }
+        }
+
+        .btn-login {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 10px 22px;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border-red);
+            cursor: none;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            background: var(--red);
+            color: white;
+            box-shadow: 0 0 20px var(--red-glow);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            padding: 0 6%;
+            padding-top: 80px;
+        }
+
+        .hero-left {
+            flex: 1;
+            max-width: 700px;
+        }
+
+        .classified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            padding: 10px 20px;
+            border: 1px solid var(--border-red);
+            background: var(--red-dim);
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.8s ease both;
+        }
+
+        .classified-badge::after {
+            content: '';
+            position: absolute;
+            left: -100%;
+            top: 0;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,45,45,0.15), transparent);
+            animation: shimmer 3s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        .hero-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            animation: fadeUp 0.9s 0.1s ease both;
+        }
+
+        .hero-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(52px, 8vw, 100px);
+            font-weight: 700;
+            line-height: 0.95;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            animation: fadeUp 1s 0.2s ease both;
+        }
+
+        .hero-title .line1 { color: var(--text-bright); display: block; }
+        .hero-title .line2 {
+            color: var(--red);
+            display: block;
+            position: relative;
+            text-shadow: 0 0 40px var(--red-glow);
+        }
+
+        /* GLITCH EFFECT */
+        .hero-title .line2::before,
+        .hero-title .line2::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0; top: 0;
+            width: 100%;
+        }
+
+        .hero-title .line2::before {
+            color: #00d4ff;
+            animation: glitch1 4s infinite;
+            clip-path: polygon(0 20%, 100% 20%, 100% 45%, 0 45%);
+        }
+
+        .hero-title .line2::after {
+            color: var(--red);
+            animation: glitch2 4s infinite;
+            clip-path: polygon(0 65%, 100% 65%, 100% 80%, 0 80%);
+        }
+
+        @keyframes glitch1 {
+            0%,94%,100% { transform: translate(0); opacity:0; }
+            95% { transform: translate(-3px, 1px); opacity:0.8; }
+            97% { transform: translate(3px, -1px); opacity:0.8; }
+        }
+
+        @keyframes glitch2 {
+            0%,96%,100% { transform: translate(0); opacity:0; }
+            97% { transform: translate(3px, 2px); opacity:0.7; }
+            99% { transform: translate(-3px, -2px); opacity:0.7; }
+        }
+
+        .hero-title .line3 { color: var(--text-bright); display: block; }
+
+        .hero-desc {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 2;
+            color: var(--text-dim);
+            max-width: 480px;
+            margin-bottom: 48px;
+            animation: fadeUp 1s 0.3s ease both;
+        }
+
+        .hero-desc strong { color: var(--text); }
+
+        .hero-btns {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            animation: fadeUp 1s 0.4s ease both;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 18px 38px;
+            background: var(--red);
+            color: white;
+            text-decoration: none;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+
+        .btn-primary:hover {
+            background: #ff4444;
+            box-shadow: 0 0 35px var(--red-glow), 0 0 70px rgba(255,45,45,0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 18px 38px;
+            background: transparent;
+            color: var(--text);
+            text-decoration: none;
+            cursor: none;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.04);
+        }
+
+        /* HERO RIGHT - RADAR */
+        .hero-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            animation: fadeUp 1.2s 0.3s ease both;
+        }
+
+        .radar-container {
+            position: relative;
+            width: 420px;
+            height: 420px;
+        }
+
+        .radar-svg {
+            width: 100%;
+            height: 100%;
+            animation: radarRotate 8s linear infinite;
+        }
+
+        @keyframes radarRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .radar-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .radar-count {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 52px;
+            font-weight: 700;
+            color: var(--red);
+            line-height: 1;
+            text-shadow: 0 0 30px var(--red-glow);
+        }
+
+        .radar-unit {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Blips on radar */
+        .blip {
+            position: absolute;
+            width: 6px; height: 6px;
+            background: var(--red);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--red);
+            animation: blipPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes blipPulse {
+            0%,100% { opacity:1; transform:scale(1); }
+            50% { opacity:0.3; transform:scale(0.5); }
+        }
+
+        /* ===== TICKER ===== */
+        .ticker-bar {
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid var(--border-red);
+            border-bottom: 1px solid var(--border-red);
+            background: rgba(255,45,45,0.04);
+            padding: 12px 0;
+            overflow: hidden;
+        }
+
+        .ticker-track {
+            display: flex;
+            gap: 60px;
+            animation: tickerMove 25s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes tickerMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .ticker-item .tag {
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid var(--border-red);
+            padding: 2px 8px;
+            font-size: 9px;
+        }
+
+        /* ===== STATS SECTION ===== */
+        .stats-section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 6%;
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 60px;
+        }
+
+        .section-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .section-heading {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            line-height: 1;
+            color: var(--text-bright);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            background: var(--border);
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 48px 36px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .stat-card:hover::before { transform: scaleX(1); }
+
+        .stat-card:hover {
+            background: rgba(255,45,45,0.03);
+        }
+
+        .stat-num {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 58px;
+            font-weight: 700;
+            color: var(--text-bright);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .stat-num span { color: var(--red); }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            line-height: 1.8;
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 32px; right: 32px;
+            color: var(--border-red);
+            transition: color 0.3s;
+        }
+
+        .stat-card:hover .stat-icon { color: var(--red); }
+
+        /* ===== CAPABILITIES ===== */
+        .caps-section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 6%;
+            background: var(--bg2);
+        }
+
+        .caps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            margin-top: 60px;
+        }
+
+        .cap-card {
+            background: var(--bg2);
+            padding: 50px 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+            cursor: none;
+        }
+
+        .cap-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(255,45,45,0.06) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .cap-card:hover::after { opacity: 1; }
+
+        .cap-card:hover { background: rgba(255,45,45,0.02); }
+
+        .cap-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            margin-bottom: 28px;
+            display: block;
+        }
+
+        .cap-icon {
+            width: 48px; height: 48px;
+            border: 1px solid var(--border-red);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--red);
+            margin-bottom: 28px;
+            transition: all 0.3s;
+        }
+
+        .cap-card:hover .cap-icon {
+            background: var(--red);
+            color: white;
+            box-shadow: 0 0 20px var(--red-glow);
+        }
+
+        .cap-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-bright);
+            margin-bottom: 16px;
+        }
+
+        .cap-desc {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            line-height: 2;
+        }
+
+        .cap-arrow {
+            position: absolute;
+            bottom: 40px; right: 40px;
+            color: var(--text-dim);
+            transition: all 0.3s;
+            font-size: 20px;
+        }
+
+        .cap-card:hover .cap-arrow {
+            color: var(--red);
+            transform: translate(4px, -4px);
+        }
+
+        /* ===== OVERVIEW ===== */
+        .overview-section {
+            position: relative;
+            z-index: 1;
+            padding: 120px 6%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .overview-left .section-tag { margin-bottom: 16px; }
+
+        .overview-desc {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 2.2;
+            margin-top: 28px;
+            margin-bottom: 40px;
+        }
+
+        .overview-right {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            padding: 48px;
+            position: relative;
+        }
+
+        .overview-right::before {
+            content: 'SYS.LOG';
+            position: absolute;
+            top: -11px; left: 30px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--red);
+            background: var(--bg);
+            padding: 0 12px;
+        }
+
+        .log-line {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            line-height: 1.6;
+        }
+
+        .log-line:last-child { border-bottom: none; }
+
+        .log-time { color: var(--red); flex-shrink: 0; font-size: 10px; }
+        .log-type { 
+            flex-shrink: 0; 
+            padding: 1px 8px;
+            font-size: 9px;
+            border: 1px solid;
+        }
+        .log-type.ok { color: #00ff88; border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.05); }
+        .log-type.warn { color: #ffaa00; border-color: rgba(255,170,0,0.3); background: rgba(255,170,0,0.05); }
+        .log-type.info { color: #1a6bff; border-color: rgba(26,107,255,0.3); background: rgba(26,107,255,0.05); }
+
+        /* ===== FOOTER ===== */
+        footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 40px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .footer-logo span { color: var(--red); }
+
+        .footer-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* SCANLINE OVERLAY */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.03) 2px,
+                rgba(0,0,0,0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 9997;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .caps-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-section { grid-template-columns: 1fr; gap: 40px; }
+            .hero { flex-direction: column; padding-top: 120px; text-align: center; }
+            .hero-desc { margin: 0 auto 40px; }
+            .hero-btns { justify-content: center; }
+            .hero-right { margin-top: 40px; }
+            .radar-container { width: 300px; height: 300px; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .caps-grid { grid-template-columns: 1fr; }
+            nav .nav-center { display: none; }
+            .stats-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+        }
+
+        /* ENSURE NAV LINKS ARE ALWAYS CLICKABLE */
+        nav a, nav .nav-link, nav .nl, nav .btn-login, nav .back-link {
+            pointer-events: all !important;
+            cursor: pointer !important;
+            position: relative;
+            z-index: 200;
+        }
+        a { pointer-events: all !important; }
+        .cap-card, .stat-card { cursor: pointer !important; pointer-events: all !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Animated BG Canvas -->
+    <canvas id="bg-canvas" style="pointer-events:none;"></canvas>
+
+    <!-- NAV -->
+    <nav>
+        <a href="splash.html" style="text-decoration:none;color:inherit;" class="logo">
+            <div class="logo-icon"></div>
+            CRIME <span>ANALYTICS</span>
+        </a>
+        <div class="nav-center">
+            <a href="index.html"      class="nav-link" id="nav-home">Home</a>
+            <a href="analysis.html"   class="nav-link">Analysis</a>
+            <a href="prediction.html" class="nav-link">Prediction</a>
+            <a href="services.html"   class="nav-link">Services</a>
+            <a href="contact.html"    class="nav-link">Contact</a>
+        </div>
+        <div class="nav-right">
+            <div class="status-dot">SYSTEM ONLINE</div>
+            <button onclick="doLogout()" class="btn-login" style="cursor:pointer;background:none;font-family:inherit;">Logout</button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-left">
+            <div class="classified-badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                CLASSIFIED — AUTHORIZED ACCESS ONLY
+            </div>
+            <p class="hero-eyebrow">// Toronto Major Crime Intelligence System v2.0</p>
+            <h1 class="hero-title">
+                <span class="line1">Predict</span>
+                <span class="line2" data-text="Crime">Crime</span>
+                <span class="line3">Precisely</span>
+            </h1>
+            <p class="hero-desc">
+                Advanced <strong>ML-powered</strong> platform analyzing 140,000+ crime records from Toronto's MCI dataset. 
+                Leveraging <strong>ARIMA, SARIMA, Prophet</strong> forecasting and <strong>K-Means clustering</strong> 
+                to identify spatial hotspots and temporal patterns.
+            </p>
+            <div class="hero-btns">
+                <a href="login.html" class="btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    Enter System
+                </a>
+                <a href="#capabilities" class="btn-secondary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    View Specs
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="radar-container">
+                <!-- Static background circles -->
+                <svg style="position:absolute;inset:0;width:100%;height:100%;" viewBox="0 0 420 420">
+                    <circle cx="210" cy="210" r="200" fill="none" stroke="rgba(255,45,45,0.06)" stroke-width="1"/>
+                    <circle cx="210" cy="210" r="150" fill="none" stroke="rgba(255,45,45,0.06)" stroke-width="1"/>
+                    <circle cx="210" cy="210" r="100" fill="none" stroke="rgba(255,45,45,0.06)" stroke-width="1"/>
+                    <circle cx="210" cy="210" r="50" fill="none" stroke="rgba(255,45,45,0.1)" stroke-width="1"/>
+                    <line x1="10" y1="210" x2="410" y2="210" stroke="rgba(255,45,45,0.06)" stroke-width="1"/>
+                    <line x1="210" y1="10" x2="210" y2="410" stroke="rgba(255,45,45,0.06)" stroke-width="1"/>
+                    <line x1="68" y1="68" x2="352" y2="352" stroke="rgba(255,45,45,0.04)" stroke-width="1"/>
+                    <line x1="352" y1="68" x2="68" y2="352" stroke="rgba(255,45,45,0.04)" stroke-width="1"/>
+                </svg>
+
+                <!-- Spinning radar sweep -->
+                <svg class="radar-svg" viewBox="0 0 420 420">
+                    <defs>
+                        <radialGradient id="sweepGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="rgba(255,45,45,0)"/>
+                            <stop offset="100%" stop-color="rgba(255,45,45,0)"/>
+                        </radialGradient>
+                        <filter id="blur">
+                            <feGaussianBlur stdDeviation="2"/>
+                        </filter>
+                    </defs>
+                    <!-- Sweep arm -->
+                    <line x1="210" y1="210" x2="210" y2="20" stroke="rgba(255,45,45,0.6)" stroke-width="1.5" filter="url(#blur)"/>
+                    <!-- Sweep fade arc -->
+                    <path d="M 210 210 L 210 20 A 190 190 0 0 0 60 120 Z" fill="rgba(255,45,45,0.04)"/>
+                    <!-- Outer ring highlight -->
+                    <circle cx="210" cy="210" r="200" fill="none" stroke="rgba(255,45,45,0.15)" stroke-width="1"/>
+                    <!-- Center dot -->
+                    <circle cx="210" cy="210" r="4" fill="var(--red)" style="filter: drop-shadow(0 0 6px rgba(255,45,45,0.8))"/>
+                </svg>
+
+                <!-- Blips -->
+                <div class="blip" style="top:28%;left:62%;animation-delay:0.3s"></div>
+                <div class="blip" style="top:55%;left:25%;animation-delay:0.9s;background:#ffaa00;box-shadow:0 0 8px #ffaa00"></div>
+                <div class="blip" style="top:70%;left:65%;animation-delay:1.4s"></div>
+                <div class="blip" style="top:35%;left:40%;animation-delay:0.6s;background:#00ff88;box-shadow:0 0 8px #00ff88"></div>
+                <div class="blip" style="top:20%;left:48%;animation-delay:1.8s"></div>
+                <div class="blip" style="top:60%;left:48%;animation-delay:2.2s;background:#ffaa00;box-shadow:0 0 8px #ffaa00"></div>
+
+                <div class="radar-center">
+                    <span class="radar-label">crimes analyzed</span>
+                    <div class="radar-count" id="counter">0</div>
+                    <span class="radar-unit">records / dataset</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker-bar">
+        <div class="ticker-track" id="ticker">
+            <div class="ticker-item"><span class="tag">ASSAULT</span>54.0% of all crimes in Toronto</div>
+            <div class="ticker-item"><span class="tag">PROPHET</span>MSE: 248.27 — Best Forecasting Model</div>
+            <div class="ticker-item"><span class="tag">CLUSTER</span>K-Means silhouette score: 0.730 @ k=2</div>
+            <div class="ticker-item"><span class="tag">HOTSPOT</span>Peak crime hour: 12:00 — 22:00</div>
+            <div class="ticker-item"><span class="tag">B&E</span>Break & Enter — 21% of major crimes</div>
+            <div class="ticker-item"><span class="tag">SARIMA</span>RMSE: 17.03 | Prophet RMSE: 15.76</div>
+            <div class="ticker-item"><span class="tag">RF</span>Random Forest accuracy: 58.38%</div>
+            <div class="ticker-item"><span class="tag">DATASET</span>Toronto MCI 2014–2019 · Kaggle</div>
+            <!-- Duplicate for infinite loop -->
+            <div class="ticker-item"><span class="tag">ASSAULT</span>54.0% of all crimes in Toronto</div>
+            <div class="ticker-item"><span class="tag">PROPHET</span>MSE: 248.27 — Best Forecasting Model</div>
+            <div class="ticker-item"><span class="tag">CLUSTER</span>K-Means silhouette score: 0.730 @ k=2</div>
+            <div class="ticker-item"><span class="tag">HOTSPOT</span>Peak crime hour: 12:00 — 22:00</div>
+            <div class="ticker-item"><span class="tag">B&E</span>Break & Enter — 21% of major crimes</div>
+            <div class="ticker-item"><span class="tag">SARIMA</span>RMSE: 17.03 | Prophet RMSE: 15.76</div>
+            <div class="ticker-item"><span class="tag">RF</span>Random Forest accuracy: 58.38%</div>
+            <div class="ticker-item"><span class="tag">DATASET</span>Toronto MCI 2014–2019 · Kaggle</div>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <section class="stats-section" id="stats">
+        <div class="stats-header reveal">
+            <div>
+                <span class="section-tag">// Intelligence Summary</span>
+                <h2 class="section-heading">Core<br>Metrics</h2>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <a href="analysis.html" class="stat-card reveal" style="text-decoration:none;display:block;cursor:none;">
+                <svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <div class="stat-num">140<span>K+</span></div>
+                <div class="stat-label">Crime Records<br>Analyzed</div>
+            </a>
+            <a href="analysis.html" class="stat-card reveal" style="text-decoration:none;display:block;cursor:none;transition-delay:0.1s">
+                <svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <div class="stat-num">5<span>YR</span></div>
+                <div class="stat-label">Dataset Span<br>2014 – 2019</div>
+            </a>
+            <a href="prediction.html" class="stat-card reveal" style="text-decoration:none;display:block;cursor:none;transition-delay:0.2s">
+                <svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                <div class="stat-num">58<span>%</span></div>
+                <div class="stat-label">Random Forest<br>Classification Accuracy</div>
+            </a>
+            <a href="analysis.html" class="stat-card reveal" style="text-decoration:none;display:block;cursor:none;transition-delay:0.3s">
+                <svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <div class="stat-num">0.73<span></span></div>
+                <div class="stat-label">K-Means Silhouette<br>Score @ k=2</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section class="caps-section" id="capabilities">
+        <span class="section-tag reveal">// System Capabilities</span>
+        <h2 class="section-heading reveal">Advanced<br>Intelligence Tools</h2>
+        <div class="caps-grid">
+            <a href="analysis.html" class="cap-card reveal" style="text-decoration:none;display:block;">
+                <span class="cap-num">01 /</span>
+                <div class="cap-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="cap-title">Spatial Hotspot Mapping</div>
+                <p class="cap-desc">Real-time geospatial visualization of crime clusters across Toronto's 140 neighborhoods using latitude/longitude coordinates.</p>
+                <span class="cap-arrow">↗</span>
+            </a>
+            <a href="analysis.html" class="cap-card reveal" style="text-decoration:none;display:block;transition-delay:0.1s">
+                <span class="cap-num">02 /</span>
+                <div class="cap-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div class="cap-title">Time Series Forecasting</div>
+                <p class="cap-desc">ARIMA, SARIMA, and Prophet models predicting future crime counts with temporal decomposition into trend, seasonal, and residual components.</p>
+                <span class="cap-arrow">↗</span>
+            </a>
+            <a href="analysis.html" class="cap-card reveal" style="text-decoration:none;display:block;transition-delay:0.2s">
+                <span class="cap-num">03 /</span>
+                <div class="cap-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <div class="cap-title">Pattern Recognition</div>
+                <p class="cap-desc">K-Means clustering with PCA dimensionality reduction identifying behavioral crime patterns and risk-zone segmentation.</p>
+                <span class="cap-arrow">↗</span>
+            </a>
+            <a href="prediction.html" class="cap-card reveal" style="text-decoration:none;display:block;transition-delay:0.05s">
+                <span class="cap-num">04 /</span>
+                <div class="cap-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                </div>
+                <div class="cap-title">Crime Classification</div>
+                <p class="cap-desc">Random Forest classifier categorizing Major Crime Indicators — Assault, Robbery, B&E, Auto Theft, Theft Over — with precision scoring.</p>
+                <span class="cap-arrow">↗</span>
+            </a>
+            <a href="prediction.html" class="cap-card reveal" style="text-decoration:none;display:block;transition-delay:0.15s">
+                <span class="cap-num">05 /</span>
+                <div class="cap-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                </div>
+                <div class="cap-title">Temporal Analytics</div>
+                <p class="cap-desc">Deep time-based analysis: crime by hour, day, month, and year revealing peak incident windows for resource allocation.</p>
+                <span class="cap-arrow">↗</span>
+            </a>
+            <a href="login.html" class="cap-card reveal" style="text-decoration:none;display:block;transition-delay:0.25s">
+                <span class="cap-num">06 /</span>
+                <div class="cap-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="cap-title">Secure Intelligence</div>
+                <p class="cap-desc">Role-based access control with encrypted data pipelines ensuring classified crime intelligence remains protected and audited.</p>
+                <span class="cap-arrow">↗</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="overview-section" id="overview">
+        <div class="overview-left reveal">
+            <span class="section-tag">// Mission Brief</span>
+            <h2 class="section-heading">System<br>Overview</h2>
+            <p class="overview-desc">
+                This Crime Analytics Platform processes historical MCI data from Toronto (2014–2019) to 
+                uncover spatial and temporal criminal patterns. Using advanced ML models, we forecast 
+                crime trends, identify hotspot neighborhoods, and classify offense types — providing 
+                actionable intelligence for law enforcement resource allocation and public safety.
+            </p>
+            <a href="login.html" class="btn-primary" style="display:inline-flex;align-items:center;gap:12px;text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                Access Platform
+            </a>
+        </div>
+
+        <div class="overview-right reveal" style="transition-delay:0.2s">
+            <div class="log-line">
+                <span class="log-time">09:14:02</span>
+                <span class="log-type ok">OK</span>
+                <span>Dataset loaded — MCI_2014_to_2019.csv — 140,005 records ingested</span>
+            </div>
+            <div class="log-line">
+                <span class="log-time">09:14:08</span>
+                <span class="log-type ok">OK</span>
+                <span>Null values dropped — data cleaning complete</span>
+            </div>
+            <div class="log-line">
+                <span class="log-time">09:14:15</span>
+                <span class="log-type info">INFO</span>
+                <span>Label encoding applied — categorical → numeric transformation</span>
+            </div>
+            <div class="log-line">
+                <span class="log-time">09:15:02</span>
+                <span class="log-type ok">OK</span>
+                <span>SARIMA model fitted — MSE: 290.11 | RMSE: 17.03</span>
+            </div>
+            <div class="log-line">
+                <span class="log-time">09:16:44</span>
+                <span class="log-type ok">OK</span>
+                <span>Prophet model fitted — MSE: 248.27 | RMSE: 15.76 ← Best</span>
+            </div>
+            <div class="log-line">
+                <span class="log-time">09:18:30</span>
+                <span class="log-type warn">WARN</span>
+                <span>K-Means k=3 silhouette: 0.451 — using k=2 (score: 0.730)</span>
+            </div>
+            <div class="log-line">
+                <span class="log-time">09:20:01</span>
+                <span class="log-type ok">OK</span>
+                <span>All modules operational — system ready for queries</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo">CRIME <span>ANALYTICS</span></div>
+        <div class="footer-text">KIIT University · School of Computer Engineering · April 2020</div>
+        <div class="footer-text">CLASSIFIED INTELLIGENCE PLATFORM</div>
+    </footer>
+
+    <script>
+        // CUSTOM CURSOR
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursorRing');
+        let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+        });
+
+        function animateRing() {
+            ringX += (mouseX - ringX) * 0.12;
+            ringY += (mouseY - ringY) * 0.12;
+            ring.style.left = ringX + 'px';
+            ring.style.top = ringY + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        document.querySelectorAll('a, button, .cap-card, .stat-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.width = '20px'; cursor.style.height = '20px';
+                ring.style.width = '60px'; ring.style.height = '60px';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.width = '12px'; cursor.style.height = '12px';
+                ring.style.width = '36px'; ring.style.height = '36px';
+            });
+        });
+
+        // CANVAS PARTICLE GRID
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const COLS = Math.floor(window.innerWidth / 80);
+        const ROWS = Math.floor(window.innerHeight / 80);
+
+        for (let i = 0; i < COLS; i++) {
+            for (let j = 0; j < ROWS; j++) {
+                particles.push({
+                    x: (i / COLS) * window.innerWidth + Math.random() * 40,
+                    y: (j / ROWS) * window.innerHeight + Math.random() * 40,
+                    size: Math.random() * 1.5 + 0.3,
+                    opacity: Math.random() * 0.4 + 0.05,
+                    speedX: (Math.random() - 0.5) * 0.2,
+                    speedY: (Math.random() - 0.5) * 0.2,
+                    baseX: (i / COLS) * window.innerWidth + Math.random() * 40,
+                    baseY: (j / ROWS) * window.innerHeight + Math.random() * 40,
+                });
+            }
+        }
+
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255,45,45,${0.03 * (1 - dist/100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw particles
+            particles.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                const dx = p.x - p.baseX;
+                const dy = p.y - p.baseY;
+                if (Math.sqrt(dx*dx + dy*dy) > 20) {
+                    p.speedX *= -1; p.speedY *= -1;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,45,45,${p.opacity})`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(drawCanvas);
+        }
+        drawCanvas();
+
+        // COUNTER ANIMATION
+        function animateCounter(target, duration) {
+            const el = document.getElementById('counter');
+            const start = Date.now();
+            const update = () => {
+                const elapsed = Date.now() - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.floor(eased * target).toLocaleString();
+                if (progress < 1) requestAnimationFrame(update);
+            };
+            update();
+        }
+        setTimeout(() => animateCounter(140005, 2500), 500);
+
+        // SCROLL REVEAL
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) e.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(r => observer.observe(r));
+
+        // Mark Home as active since we are on index.html
+        document.getElementById('nav-home').classList.add('active');
+    </script>
+
+<script>
+function doLogout() {
+    fetch('/api/logout', { method: 'POST', credentials: 'include' })
+        .then(() => { window.location.href = 'login.html'; })
+        .catch(() => { window.location.href = 'login.html'; });
+}
+</script>
+</body>
+</html>

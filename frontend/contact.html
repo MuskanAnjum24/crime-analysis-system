@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Analytics | Contact</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+        :root{--bg:#04060d;--bg2:#070b14;--red:#ff2d2d;--red-dim:rgba(255,45,45,0.08);--red-glow:rgba(255,45,45,0.4);--red-border:rgba(255,45,45,0.2);--text:#c8d8f0;--text-dim:#3d5070;--text-bright:#e8f0ff;--border:rgba(255,255,255,0.05);--green:#00ff88;--orange:#ffaa00;--blue:#4a9eff;}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+        html{scroll-behavior:smooth;}
+        body{background:var(--bg);color:var(--text);font-family:'Rajdhani','Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;cursor: auto;}
+        .cursor{width:10px;height:10px;background:var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:screen;}
+        .cursor-ring{width:30px;height:30px;border:1px solid rgba(255,45,45,0.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+        #bgc{position:fixed;inset:0;z-index:0;}
+        .grid{position:fixed;inset:0;z-index:1;background-image:linear-gradient(rgba(255,45,45,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,45,0.015) 1px,transparent 1px);background-size:55px 55px;}
+        body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9990;}
+        nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid var(--border);background:rgba(4,6,13,0.85);backdrop-filter:blur(20px);}
+        .logo{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:6px;text-transform:uppercase;text-decoration:none;color:var(--text-bright);display:flex;align-items:center;gap:10px;}
+        .logo-icon{width:26px;height:26px;border:1px solid var(--red);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
+        .logo-icon::before{content:'';position:absolute;inset:4px;background:var(--red);clip-path:polygon(50% 0%,0% 100%,100% 100%);animation:lp 3s ease-in-out infinite;}
+        @keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .logo span{color:var(--red);}
+        .nav-links{display:flex;gap:2px;}
+        .nl{font-family:'JetBrains Mono','Courier New',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--text-dim);padding:7px 14px;border:1px solid transparent;transition:all .3s;cursor:pointer;}
+        .nl:hover{color:var(--text-bright);border-color:var(--red-border);background:var(--red-dim);}
+        .nl.active{color:var(--red);border-color:var(--red-border);background:var(--red-dim);}
+        .nav-right{display:flex;align-items:center;}
+        .status{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;display:flex;align-items:center;gap:7px;}
+        .status::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:blink 1.5s ease infinite;}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+        .page{position:relative;z-index:2;padding:0 5% 80px;max-width:1400px;margin:0 auto;}
+        .page-header{padding:44px 0 40px;border-bottom:1px solid var(--border);margin-bottom:50px;display:flex;justify-content:space-between;align-items:flex-end;}
+        .page-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:10px;display:block;}
+        .page-title{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,4vw,52px);font-weight:700;text-transform:uppercase;letter-spacing:4px;color:var(--text-bright);line-height:1;}
+        .page-title span{color:var(--red);}
+        .page-meta{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;text-align:right;line-height:2;}
+
+        /* MAIN LAYOUT */
+        .contact-layout{display:grid;grid-template-columns:1fr 420px;gap:28px;}
+
+        /* FORM CARD */
+        .form-card{background:rgba(7,11,20,0.9);border:1px solid var(--red-border);position:relative;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));}
+        .form-card::before{content:'';position:absolute;top:-1px;left:-1px;width:44px;height:44px;border-top:2px solid var(--red);border-left:2px solid var(--red);}
+        .form-card::after{content:'';position:absolute;bottom:-1px;right:-1px;width:44px;height:44px;border-bottom:2px solid var(--red);border-right:2px solid var(--red);}
+        .form-head{padding:24px 32px 20px;border-bottom:1px solid var(--border);}
+        .form-badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--red);text-transform:uppercase;border:1px solid var(--red-border);background:var(--red-dim);padding:5px 12px;margin-bottom:10px;position:relative;overflow:hidden;}
+        .form-badge::after{content:'';position:absolute;left:-100%;top:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,45,45,.1),transparent);animation:shim 2.5s ease infinite;}
+        @keyframes shim{0%{left:-100%}100%{left:200%}}
+        .form-title{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--text-bright);}
+        .form-body{padding:28px 32px;}
+        .field{margin-bottom:18px;}
+        .field-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;}
+        .field-req{color:rgba(255,45,45,.5)!important;}
+        .field-wrap{position:relative;display:flex;align-items:center;}
+        .field-icon{position:absolute;left:13px;color:var(--text-dim);display:flex;align-items:center;pointer-events:none;transition:color .3s;z-index:1;}
+        .field-input,.field-select,.field-textarea{width:100%;padding:12px 12px 12px 40px;background:rgba(4,6,13,.8);border:1px solid rgba(255,255,255,.06);color:var(--text-bright);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;outline:none;transition:all .3s;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));}
+        .field-textarea{height:110px;resize:none;padding-top:13px;}
+        .field-input::placeholder,.field-textarea::placeholder{color:var(--text-dim);font-size:10px;letter-spacing:2px;}
+        .field-input:focus,.field-select:focus,.field-textarea:focus{border-color:var(--red-border);background:rgba(255,45,45,.02);box-shadow:0 0 0 1px rgba(255,45,45,.08);}
+        .field-wrap:focus-within .field-icon{color:var(--red);}
+        .field-select{appearance:none;cursor:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%233d5070' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;}
+        .field-select option{background:#070b14;color:var(--text-bright);}
+        .form-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .submit-btn{width:100%;padding:16px;background:var(--red);color:white;border:none;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:6px;text-transform:uppercase;cursor:none;position:relative;overflow:hidden;transition:all .3s;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));margin-top:6px;}
+        .submit-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transform:translateX(-100%);transition:transform .5s ease;}
+        .submit-btn:hover::before{transform:translateX(100%);}
+        .submit-btn:hover{box-shadow:0 0 30px var(--red-glow);transform:translateY(-1px);}
+        .submit-btn.loading .btn-t{opacity:0;}
+        .submit-btn.loading .btn-l{display:flex;}
+        .btn-t{display:block;transition:opacity .2s;}
+        .btn-l{display:none;position:absolute;inset:0;align-items:center;justify-content:center;gap:5px;}
+        .dl span{width:5px;height:5px;background:white;border-radius:50%;animation:db .6s ease infinite;display:inline-block;}
+        .dl span:nth-child(2){animation-delay:.1s}.dl span:nth-child(3){animation-delay:.2s}
+        @keyframes db{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+        /* RIGHT PANEL */
+        .right-col{display:flex;flex-direction:column;gap:18px;}
+
+        /* INFO CARD */
+        .info-card{background:rgba(7,11,20,0.9);border:1px solid var(--border);padding:24px 26px;position:relative;}
+        .info-card::before{content:'';position:absolute;top:0;left:0;width:24px;height:24px;border-top:1px solid var(--red-border);border-left:1px solid var(--red-border);}
+        .info-title{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--red);text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:12px;}
+        .info-title::after{content:'';flex:1;height:1px;background:var(--border);}
+        .info-row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+        .info-row:last-child{border:none;}
+        .info-icon{color:var(--red);flex-shrink:0;margin-top:2px;}
+        .info-text{}
+        .info-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;}
+        .info-val{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:2px;color:var(--text-bright);text-transform:uppercase;}
+
+        /* TEAM CARD */
+        .team-card{background:rgba(7,11,20,0.9);border:1px solid var(--border);padding:24px 26px;position:relative;}
+        .team-card::before{content:'';position:absolute;top:0;left:0;width:24px;height:24px;border-top:1px solid var(--red-border);border-left:1px solid var(--red-border);}
+        .team-member{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);}
+        .team-member:last-child{border:none;}
+        .member-avatar{width:38px;height:38px;background:var(--red-dim);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--red);flex-shrink:0;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);}
+        .member-info{}
+        .member-name{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-bright);}
+        .member-id{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-top:2px;}
+
+        /* GUIDE CARD */
+        .guide-card{background:rgba(255,45,45,0.05);border:1px solid var(--red-border);padding:20px 24px;display:flex;align-items:center;gap:16px;}
+        .guide-avatar{width:48px;height:48px;background:var(--red-dim);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;color:var(--red);flex-shrink:0;}
+        .guide-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--red);text-transform:uppercase;margin-bottom:4px;}
+        .guide-name{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-bright);}
+        .guide-dept{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;margin-top:3px;line-height:1.8;}
+
+        /* SUCCESS */
+        .success-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(4,6,13,.95);align-items:center;justify-content:center;flex-direction:column;gap:18px;backdrop-filter:blur(20px);}
+        .success-overlay.show{display:flex;}
+        .success-icon{width:64px;height:64px;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;color:var(--green);box-shadow:0 0 24px rgba(0,255,136,.3);animation:scIn .5s ease both;}
+        @keyframes scIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+        .success-title{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;letter-spacing:8px;text-transform:uppercase;color:var(--text-bright);}
+        .success-sub{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--green);text-transform:uppercase;}
+        .success-btn{margin-top:10px;display:inline-flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;padding:13px 28px;background:var(--red);color:white;text-decoration:none;cursor:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:all .3s;}
+        .success-btn:hover{box-shadow:0 0 20px var(--red-glow);}
+
+        footer{position:relative;z-index:2;border-top:1px solid var(--border);padding:12px 5%;display:flex;justify-content:space-between;align-items:center;background:rgba(4,6,13,.6);}
+        footer span{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+        @media(max-width:1024px){.contact-layout{grid-template-columns:1fr;}}
+        @media(max-width:600px){.form-row2{grid-template-columns:1fr;}}
+
+        /* ENSURE NAV LINKS ARE ALWAYS CLICKABLE */
+        nav a, nav .nav-link, nav .nl, nav .btn-login, nav .back-link {
+            pointer-events: all !important;
+            cursor: pointer !important;
+            position: relative;
+            z-index: 200;
+        }
+        a { pointer-events: all !important; }
+        .cap-card, .stat-card { cursor: pointer !important; pointer-events: all !important; }
+    </style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<canvas id="bgc" style="pointer-events:none;"></canvas>
+<div class="grid" style="pointer-events:none;"></div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="success-title">Message Transmitted</div>
+    <div class="success-sub">// We'll respond within 24 hours</div>
+    <a href="index.html" class="success-btn">RETURN TO HOME</a>
+</div>
+
+<nav>
+    <a href="index.html" class="logo"><div class="logo-icon"></div>CRIME <span>ANALYTICS</span></a>
+    <div class="nav-links">
+        <a href="index.html"      class="nl">Home</a>
+        <a href="analysis.html"   class="nl">Analysis</a>
+        <a href="prediction.html" class="nl">Prediction</a>
+        <a href="services.html"   class="nl">Services</a>
+        <a href="contact.html"    class="nl active">Contact</a>
+        <a href="login.html"      class="nl">Login</a>
+        <a href="register.html"   class="nl">Register</a>
+    </div>
+    <div class="nav-right"><div class="status">CONTACT OPEN</div></div>
+</nav>
+
+<div class="page">
+    <div class="page-header">
+        <div>
+            <span class="page-tag">// Reach the Team</span>
+            <div class="page-title">Get in <span>Touch</span><br>With Us</div>
+        </div>
+        <div class="page-meta">KIIT UNIVERSITY · BHUBANESWAR<br>SCHOOL OF COMPUTER ENGINEERING<br>BATCH 2017–2021</div>
+    </div>
+
+    <div class="contact-layout">
+
+        <!-- CONTACT FORM -->
+        <div class="form-card">
+            <div class="form-head">
+                <div class="form-badge">
+                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    SECURE TRANSMISSION — FORM CTX-001
+                </div>
+                <div class="form-title">Send a Message</div>
+            </div>
+            <div class="form-body">
+                <div class="form-row2">
+                    <div class="field">
+                        <div class="field-label"><span>Full Name</span><span class="field-req">REQ</span></div>
+                        <div class="field-wrap">
+                            <div class="field-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                            <input class="field-input" type="text" id="cName" placeholder="YOUR NAME" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="field-label"><span>Email</span><span class="field-req">REQ</span></div>
+                        <div class="field-wrap">
+                            <div class="field-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+                            <input class="field-input" type="email" id="cEmail" placeholder="YOUR EMAIL" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="field-label"><span>Subject</span><span class="field-req">REQ</span></div>
+                    <div class="field-wrap">
+                        <div class="field-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg></div>
+                        <select class="field-select field-input" id="cSubject">
+                            <option value="" disabled selected>SELECT INQUIRY TYPE</option>
+                            <option>Project Collaboration</option>
+                            <option>Technical Query</option>
+                            <option>Dataset Request</option>
+                            <option>Research Partnership</option>
+                            <option>General Inquiry</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="field-label"><span>Organisation</span></div>
+                    <div class="field-wrap">
+                        <div class="field-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                        <input class="field-input" type="text" id="cOrg" placeholder="YOUR ORGANISATION (OPTIONAL)">
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="field-label"><span>Message</span><span class="field-req">REQ</span></div>
+                    <div class="field-wrap">
+                        <div class="field-icon" style="top:14px;align-items:flex-start;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                        <textarea class="field-textarea" id="cMessage" placeholder="YOUR MESSAGE..." required></textarea>
+                    </div>
+                </div>
+                <button class="submit-btn" id="submitBtn" onclick="sendMsg()">
+                    <span class="btn-t">TRANSMIT MESSAGE</span>
+                    <div class="btn-l"><div class="dl"><span></span><span></span><span></span></div></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+
+            <!-- CONTACT INFO -->
+            <div class="info-card">
+                <div class="info-title">Contact Information</div>
+                <div class="info-row">
+                    <div class="info-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                    <div class="info-text"><div class="info-label">Institution</div><div class="info-val">KIIT University, Bhubaneswar</div></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.6 3.32C1.58 2.18 2.43 1.04 3.52 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 19z"/></svg></div>
+                    <div class="info-text"><div class="info-label">Department</div><div class="info-val">School of Computer Engineering</div></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></div>
+                    <div class="info-text"><div class="info-label">Repository</div><div class="info-val">github.com/Crime-Prediction</div></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                    <div class="info-text"><div class="info-label">Project Year</div><div class="info-val">April 2020 · 7th Semester</div></div>
+                </div>
+            </div>
+
+            <!-- PROJECT GUIDE -->
+            <div class="guide-card">
+                <div class="guide-avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div>
+                    <div class="guide-label">Project Guide</div>
+                    <div class="guide-name">Prof. Rajdeep Chatterjee</div>
+                    <div class="guide-dept">School of Computer Engineering<br>KIIT University, Bhubaneswar</div>
+                </div>
+            </div>
+
+            <!-- TEAM MEMBERS -->
+            <div class="team-card">
+                <div class="info-title">Project Team</div>
+                <div class="team-member">
+                    <div class="member-avatar">AG</div>
+                    <div class="member-info"><div class="member-name">Amrit Ghosh</div><div class="member-id">Roll No. 1729009</div></div>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">AR</div>
+                    <div class="member-info"><div class="member-name">Arpan Roy Chowdhury</div><div class="member-id">Roll No. 1729016</div></div>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">AS</div>
+                    <div class="member-info"><div class="member-name">Avirupa Saha</div><div class="member-id">Roll No. 1729021</div></div>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">KK</div>
+                    <div class="member-info"><div class="member-name">Krishnendu Kundu</div><div class="member-id">Roll No. 1729030</div></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>KIIT University · School of Computer Engineering · 2020</span>
+    <span>Crime Prediction and Analysis Project</span>
+    <span>Contact v2.0</span>
+</footer>
+
+<script>
+(function(){
+    var cur=document.getElementById('cur'),ring=document.getElementById('ring'),mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+    (function ar(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+    document.querySelectorAll('a,button,select,input,textarea').forEach(function(el){el.addEventListener('mouseenter',function(){cur.style.width='18px';cur.style.height='18px';ring.style.width='50px';ring.style.height='50px';});el.addEventListener('mouseleave',function(){cur.style.width='10px';cur.style.height='10px';ring.style.width='30px';ring.style.height='30px';});});
+    var cv=document.getElementById('bgc'),cx=cv.getContext('2d');
+    function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight;}rsz();window.addEventListener('resize',rsz);
+    var pts=[];for(var i=0;i<70;i++)pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1+.3,o:Math.random()*.2+.04});
+    function drawBg(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle='rgba(255,45,45,'+p.o+')';cx.fill();});for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){var dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){cx.beginPath();cx.strokeStyle='rgba(255,45,45,'+(0.03*(1-d/110))+')';cx.lineWidth=.5;cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke();}}requestAnimationFrame(drawBg);}drawBg();
+    window.sendMsg=function(){
+        var n=document.getElementById('cName').value,e=document.getElementById('cEmail').value,m=document.getElementById('cMessage').value;
+        if(!n||!e||!m){var btn=document.getElementById('submitBtn');btn.style.transform='translateX(-5px)';setTimeout(function(){btn.style.transform='translateX(5px)';},80);setTimeout(function(){btn.style.transform='';},160);return;}
+        var btn=document.getElementById('submitBtn');btn.classList.add('loading');
+        setTimeout(function(){btn.classList.remove('loading');document.getElementById('successOverlay').classList.add('show');},1800);
+    };
+})();
+</script>
+</body>
+</html>
