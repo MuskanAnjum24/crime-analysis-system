@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Analytics | Analysis</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+        :root{--bg:#04060d;--bg2:#070b14;--red:#ff2d2d;--red-dim:rgba(255,45,45,0.08);--red-glow:rgba(255,45,45,0.4);--red-border:rgba(255,45,45,0.2);--text:#c8d8f0;--text-dim:#3d5070;--text-bright:#e8f0ff;--border:rgba(255,255,255,0.05);--green:#00ff88;--orange:#ffaa00;--blue:#4a9eff;}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+        html{scroll-behavior:smooth;}
+        body{background:var(--bg);color:var(--text);font-family:'Rajdhani','Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;cursor: auto;}
+        .cursor{width:10px;height:10px;background:var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:screen;}
+        .cursor-ring{width:30px;height:30px;border:1px solid rgba(255,45,45,0.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+        #bgc{position:fixed;inset:0;z-index:0;}
+        .grid{position:fixed;inset:0;z-index:1;background-image:linear-gradient(rgba(255,45,45,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,45,0.015) 1px,transparent 1px);background-size:55px 55px;}
+        body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9990;}
+        nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid var(--border);background:rgba(4,6,13,0.85);backdrop-filter:blur(20px);}
+        .logo{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:6px;text-transform:uppercase;text-decoration:none;color:var(--text-bright);display:flex;align-items:center;gap:10px;}
+        .logo-icon{width:26px;height:26px;border:1px solid var(--red);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
+        .logo-icon::before{content:'';position:absolute;inset:4px;background:var(--red);clip-path:polygon(50% 0%,0% 100%,100% 100%);animation:lp 3s ease-in-out infinite;}
+        @keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .logo span{color:var(--red);}
+        .nav-links{display:flex;gap:2px;}
+        .nl{font-family:'JetBrains Mono','Courier New',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--text-dim);padding:7px 14px;border:1px solid transparent;transition:all .3s;cursor:pointer;}
+        .nl:hover{color:var(--text-bright);border-color:var(--red-border);background:var(--red-dim);}
+        .nl.active{color:var(--red);border-color:var(--red-border);background:var(--red-dim);}
+        .nav-right{display:flex;align-items:center;gap:14px;}
+        .status{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;display:flex;align-items:center;gap:7px;}
+        .status::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:blink 1.5s ease infinite;}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+        .page{position:relative;z-index:2;padding:0 5% 70px;max-width:1400px;margin:0 auto;}
+        .page-header{padding:40px 0 36px;border-bottom:1px solid var(--border);margin-bottom:44px;display:flex;justify-content:space-between;align-items:flex-end;}
+        .page-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:10px;display:block;}
+        .page-title{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,4vw,52px);font-weight:700;text-transform:uppercase;letter-spacing:4px;color:var(--text-bright);line-height:1;}
+        .page-title span{color:var(--red);}
+        .page-meta{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;text-align:right;line-height:2;}
+
+        /* FILTER BAR */
+        .filter-bar{display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap;}
+        .filter-btn{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:8px 18px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:none;transition:all .3s;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));}
+        .filter-btn:hover,.filter-btn.active{border-color:var(--red-border);background:var(--red-dim);color:var(--red);}
+
+        /* CHARTS GRID */
+        .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+        .charts-grid.triple{grid-template-columns:2fr 1fr 1fr;}
+        .chart-card{background:rgba(7,11,20,0.9);border:1px solid var(--border);position:relative;}
+        .chart-card::before{content:'';position:absolute;top:0;left:0;width:30px;height:30px;border-top:1px solid var(--red-border);border-left:1px solid var(--red-border);}
+        .chart-head{padding:18px 24px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+        .chart-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--red);text-transform:uppercase;}
+        .chart-title{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-bright);}
+        .chart-body{padding:22px 24px;}
+
+        /* BAR CHART */
+        .bar-chart{display:flex;flex-direction:column;gap:12px;}
+        .bar-row{display:flex;align-items:center;gap:12px;}
+        .bar-name{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);width:110px;flex-shrink:0;}
+        .bar-track{flex:1;height:6px;background:rgba(255,255,255,0.04);position:relative;overflow:hidden;}
+        .bar-fill{height:100%;width:0%;transition:width 1.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px;}
+        .bar-val{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);width:48px;text-align:right;flex-shrink:0;}
+
+        /* DONUT CHART */
+        .donut-wrap{display:flex;align-items:center;gap:24px;}
+        .donut-svg{flex-shrink:0;}
+        .donut-legend{flex:1;display:flex;flex-direction:column;gap:10px;}
+        .legend-row{display:flex;align-items:center;gap:10px;}
+        .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+        .legend-name{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);flex:1;}
+        .legend-pct{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--text-bright);}
+
+        /* LINE CHART */
+        .line-canvas{width:100%;height:160px;}
+
+        /* HEATMAP */
+        .heatmap{display:grid;grid-template-columns:40px repeat(7,1fr);gap:3px;}
+        .hm-label{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text-dim);text-transform:uppercase;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;}
+        .hm-day-label{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--text-dim);text-transform:uppercase;text-align:center;padding-bottom:4px;}
+        .hm-cell{height:28px;border-radius:2px;transition:opacity .3s,transform .3s;cursor:none;}
+        .hm-cell:hover{transform:scale(1.15);z-index:10;}
+
+        /* STAT CARDS ROW */
+        .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-bottom:20px;}
+        .stat-box{background:var(--bg2);padding:20px 24px;}
+        .stat-val{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:var(--text-bright);line-height:1;margin-bottom:6px;}
+        .stat-val span{color:var(--red);}
+        .stat-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;line-height:1.8;}
+        .stat-delta{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:8px;margin-top:6px;}
+        .delta-up{color:var(--red);} .delta-dn{color:var(--green);}
+
+        footer{position:relative;z-index:2;border-top:1px solid var(--border);padding:12px 5%;display:flex;justify-content:space-between;align-items:center;background:rgba(4,6,13,.6);}
+        footer span{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+        @media(max-width:900px){.charts-grid,.charts-grid.triple{grid-template-columns:1fr;}.stat-row{grid-template-columns:1fr 1fr;}}
+
+        /* ENSURE NAV LINKS ARE ALWAYS CLICKABLE */
+        nav a, nav .nav-link, nav .nl, nav .btn-login, nav .back-link {
+            pointer-events: all !important;
+            cursor: pointer !important;
+            position: relative;
+            z-index: 200;
+        }
+        a { pointer-events: all !important; }
+        .cap-card, .stat-card { cursor: pointer !important; pointer-events: all !important; }
+    </style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<canvas id="bgc" style="pointer-events:none;"></canvas>
+<div class="grid" style="pointer-events:none;"></div>
+
+<nav>
+    <a href="index.html" class="logo"><div class="logo-icon"></div>CRIME <span>ANALYTICS</span></a>
+    <div class="nav-links">
+        <a href="index.html"      class="nl">Home</a>
+        <a href="analysis.html"   class="nl active">Analysis</a>
+        <a href="prediction.html" class="nl">Prediction</a>
+        <a href="services.html"   class="nl">Services</a>
+        <a href="contact.html"    class="nl">Contact</a>
+        <a href="login.html"      class="nl">Login</a>
+        <a href="register.html"   class="nl">Register</a>
+    </div>
+    <div class="nav-right"><div class="status">DATA LIVE</div></div>
+</nav>
+
+<div class="page">
+    <div class="page-header">
+        <div>
+            <span class="page-tag">// Crime Pattern Intelligence</span>
+            <div class="page-title">Crime <span>Analysis</span><br>Dashboard</div>
+        </div>
+        <div class="page-meta">TORONTO MCI · 2014–2019<br>140,005 INCIDENT RECORDS<br>5 CRIME CATEGORIES</div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter(this,'all')">All Years</button>
+        <button class="filter-btn" onclick="setFilter(this,'2014')">2014</button>
+        <button class="filter-btn" onclick="setFilter(this,'2015')">2015</button>
+        <button class="filter-btn" onclick="setFilter(this,'2016')">2016</button>
+        <button class="filter-btn" onclick="setFilter(this,'2017')">2017</button>
+        <button class="filter-btn" onclick="setFilter(this,'2018')">2018</button>
+        <button class="filter-btn" onclick="setFilter(this,'2019')">2019</button>
+    </div>
+
+    <!-- KPI STATS -->
+    <div class="stat-row">
+        <div class="stat-box">
+            <div class="stat-val" id="kpi1">140<span>K</span></div>
+            <div class="stat-lbl">Total Crime<br>Records</div>
+            <div class="stat-delta delta-up">▲ 4.2% YoY</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val">54<span>%</span></div>
+            <div class="stat-lbl">Assault<br>Share</div>
+            <div class="stat-delta delta-up">▲ 2.1% YoY</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val">58<span>%</span></div>
+            <div class="stat-lbl">RF Model<br>Accuracy</div>
+            <div class="stat-delta delta-dn">▼ Baseline</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val">0.73<span></span></div>
+            <div class="stat-lbl">K-Means<br>Silhouette</div>
+            <div class="stat-delta delta-up">▲ k=2 Best</div>
+        </div>
+    </div>
+
+    <!-- ROW 1 -->
+    <div class="charts-grid" style="margin-bottom:20px;">
+
+        <!-- MCI TYPE BAR CHART -->
+        <div class="chart-card">
+            <div class="chart-head">
+                <div><div class="chart-label">01 — Crime Distribution</div><div class="chart-title">MCI Category Breakdown</div></div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);">2014–2019</span>
+            </div>
+            <div class="chart-body">
+                <div class="bar-chart" id="mciBar"></div>
+            </div>
+        </div>
+
+        <!-- DONUT -->
+        <div class="chart-card">
+            <div class="chart-head">
+                <div><div class="chart-label">02 — Premise Type</div><div class="chart-title">Location Distribution</div></div>
+            </div>
+            <div class="chart-body">
+                <div class="donut-wrap">
+                    <svg class="donut-svg" width="130" height="130" viewBox="0 0 130 130" id="donutSvg">
+                        <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="18"/>
+                    </svg>
+                    <div class="donut-legend" id="donutLegend"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="charts-grid" style="margin-bottom:20px;">
+        <!-- LINE CHART -->
+        <div class="chart-card">
+            <div class="chart-head">
+                <div><div class="chart-label">03 — Temporal Trend</div><div class="chart-title">Monthly Crime Volume</div></div>
+            </div>
+            <div class="chart-body">
+                <canvas class="line-canvas" id="lineCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- NEIGHBOURHOOD BAR -->
+        <div class="chart-card">
+            <div class="chart-head">
+                <div><div class="chart-label">04 — Top Zones</div><div class="chart-title">High-Crime Neighbourhoods</div></div>
+            </div>
+            <div class="chart-body">
+                <div class="bar-chart" id="hoodBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROW 3 — HEATMAP -->
+    <div class="chart-card" style="margin-bottom:20px;">
+        <div class="chart-head">
+            <div><div class="chart-label">05 — Temporal Heatmap</div><div class="chart-title">Crime Frequency by Hour × Day</div></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text-dim);">LOW</span>
+                <div style="width:80px;height:6px;background:linear-gradient(90deg,rgba(255,45,45,0.1),var(--red));border-radius:3px;"></div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text-dim);">HIGH</span>
+            </div>
+        </div>
+        <div class="chart-body">
+            <div class="heatmap" id="heatmap"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>KIIT University · School of Computer Engineering · 2020</span>
+    <span>Prophet + Random Forest | Toronto MCI 2014–2019</span>
+    <span>Analysis Module v2.0</span>
+</footer>
+
+<script>
+(function(){
+    /* CURSOR */
+    var cur=document.getElementById('cur'),ring=document.getElementById('ring'),mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+    (function ar(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+    document.querySelectorAll('a,button').forEach(function(el){el.addEventListener('mouseenter',function(){cur.style.width='18px';cur.style.height='18px';ring.style.width='50px';ring.style.height='50px';});el.addEventListener('mouseleave',function(){cur.style.width='10px';cur.style.height='10px';ring.style.width='30px';ring.style.height='30px';});});
+
+    /* BG CANVAS */
+    var cv=document.getElementById('bgc'),cx=cv.getContext('2d');
+    function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight;}rsz();window.addEventListener('resize',rsz);
+    var pts=[];for(var i=0;i<70;i++)pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1+.3,o:Math.random()*.2+.04});
+    function drawBg(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle='rgba(255,45,45,'+p.o+')';cx.fill();});for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){var dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){cx.beginPath();cx.strokeStyle='rgba(255,45,45,'+(0.03*(1-d/110))+')';cx.lineWidth=.5;cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke();}}requestAnimationFrame(drawBg);}drawBg();
+
+    /* DATA */
+    var mciData=[{name:'Assault',val:75786,pct:54,color:'#ff2d2d'},{name:'Break & Enter',val:29401,pct:21,color:'#ff6b35'},{name:'Auto Theft',val:15540,pct:11.1,color:'#ffaa00'},{name:'Robbery',val:14561,pct:10.4,color:'#4a9eff'},{name:'Theft Over',val:4717,pct:3.3,color:'#00ff88'}];
+    var premiseData=[{name:'Outside',pct:32,color:'#ff2d2d'},{name:'Apartment',pct:28,color:'#ff6b35'},{name:'Commercial',pct:22,color:'#ffaa00'},{name:'House',pct:12,color:'#4a9eff'},{name:'Other',pct:6,color:'#00ff88'}];
+    var hoodData=[{name:'Waterfront',val:92},{name:'Bay St Corridor',val:87},{name:'Church-Yonge',val:81},{name:'Moss Park',val:79},{name:'Niagara',val:71}];
+    var monthlyData=[85,78,92,98,105,118,122,119,108,101,94,88,90,82,96,102,109,121,125,122,111,105,97,91,88,84,98,104,112,124,128,124,114,107,99,93,92,86,100,106,114,126,130,127,116,109,101,95,95,88,103,109,117,129,133,130,119,112,104,97,98,91,106,112,120,132,136,133,122,115,107,100];
+
+    /* MCI BAR CHART */
+    var mciContainer=document.getElementById('mciBar');
+    mciData.forEach(function(d){
+        var row=document.createElement('div');row.className='bar-row';
+        row.innerHTML='<div class="bar-name">'+d.name+'</div><div class="bar-track"><div class="bar-fill" style="background:'+d.color+';box-shadow:0 0 8px '+d.color+'40;" data-w="'+d.pct+'"></div></div><div class="bar-val">'+d.pct+'%</div>';
+        mciContainer.appendChild(row);
+    });
+    setTimeout(function(){document.querySelectorAll('.bar-fill').forEach(function(b){b.style.width=b.dataset.w+'%';});},200);
+
+    /* DONUT */
+    var donutSvg=document.getElementById('donutSvg'),donutLegend=document.getElementById('donutLegend');
+    var total=0,offset=0,circ=2*Math.PI*50;
+    premiseData.forEach(function(d){total+=d.pct;});
+    offset=circ*0.25;
+    premiseData.forEach(function(d,i){
+        var arc=circ*(d.pct/100);
+        var circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circle.setAttribute('cx',65);circle.setAttribute('cy',65);circle.setAttribute('r',50);
+        circle.setAttribute('fill','none');circle.setAttribute('stroke',d.color);circle.setAttribute('stroke-width',18);
+        circle.setAttribute('stroke-dasharray',arc+' '+(circ-arc));
+        circle.setAttribute('stroke-dashoffset',offset);circle.setAttribute('transform','rotate(-90 65 65)');
+        donutSvg.appendChild(circle);
+        offset-=arc;
+        var row=document.createElement('div');row.className='legend-row';
+        row.innerHTML='<div class="legend-dot" style="background:'+d.color+'"></div><span class="legend-name">'+d.name+'</span><span class="legend-pct">'+d.pct+'%</span>';
+        donutLegend.appendChild(row);
+    });
+
+    /* NEIGHBOURHOOD BAR */
+    var hoodContainer=document.getElementById('hoodBar');
+    hoodData.forEach(function(d){
+        var row=document.createElement('div');row.className='bar-row';
+        row.innerHTML='<div class="bar-name" style="width:120px">'+d.name+'</div><div class="bar-track"><div class="bar-fill" style="background:var(--red);box-shadow:0 0 8px var(--red-glow);" data-w="'+d.val+'"></div></div><div class="bar-val">'+d.val+'</div>';
+        hoodContainer.appendChild(row);
+    });
+    setTimeout(function(){document.querySelectorAll('#hoodBar .bar-fill').forEach(function(b){b.style.width=(b.dataset.w/133*100)+'%';});},200);
+
+    /* LINE CHART */
+    var lc=document.getElementById('lineCanvas');lc.width=lc.offsetWidth;lc.height=160;
+    var lx=lc.getContext('2d');
+    var W=lc.width,H=lc.height,pad=20;
+    var mn=Math.min.apply(null,monthlyData),mx2=Math.max.apply(null,monthlyData);
+    function ptX(i){return pad+(i/(monthlyData.length-1))*(W-pad*2);}
+    function ptY(v){return H-pad-(v-mn)/(mx2-mn)*(H-pad*2);}
+    /* Grid lines */
+    lx.strokeStyle='rgba(255,255,255,0.03)';lx.lineWidth=1;
+    for(var g=0;g<5;g++){var y=pad+g*(H-pad*2)/4;lx.beginPath();lx.moveTo(pad,y);lx.lineTo(W-pad,y);lx.stroke();}
+    /* Fill */
+    lx.beginPath();lx.moveTo(ptX(0),H-pad);
+    for(var i=0;i<monthlyData.length;i++)lx.lineTo(ptX(i),ptY(monthlyData[i]));
+    lx.lineTo(ptX(monthlyData.length-1),H-pad);lx.closePath();
+    lx.fillStyle='rgba(255,45,45,0.06)';lx.fill();
+    /* Line */
+    lx.beginPath();lx.moveTo(ptX(0),ptY(monthlyData[0]));
+    for(var i=1;i<monthlyData.length;i++)lx.lineTo(ptX(i),ptY(monthlyData[i]));
+    lx.strokeStyle='var(--red)';lx.lineWidth=1.5;lx.stroke();
+    /* Year labels */
+    ['2014','2015','2016','2017','2018','2019'].forEach(function(y,i){
+        lx.fillStyle='rgba(61,80,112,0.8)';lx.font='8px JetBrains Mono';lx.fillText(y,pad+i*(W-pad*2)/5+4,H-4);
+    });
+
+    /* HEATMAP */
+    var days=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+    var hours=['00h','03h','06h','09h','12h','15h','18h','21h'];
+    var heatData=[[12,8,6,7,9,14,17],[8,5,4,5,7,11,13],[6,4,3,4,6,9,10],[9,7,6,8,11,13,15],[14,10,9,12,15,18,20],[18,14,12,15,19,24,28],[24,19,16,20,25,31,35],[20,15,13,17,22,27,30]];
+    var hm=document.getElementById('heatmap');
+    /* Day headers */
+    hm.innerHTML+='<div></div>';
+    days.forEach(function(d){hm.innerHTML+='<div class="hm-day-label">'+d+'</div>';});
+    var allVals=[];heatData.forEach(function(r){r.forEach(function(v){allVals.push(v);});});
+    var hmMn=Math.min.apply(null,allVals),hmMx=Math.max.apply(null,allVals);
+    heatData.forEach(function(row,ri){
+        hm.innerHTML+='<div class="hm-label">'+hours[ri]+'</div>';
+        row.forEach(function(val){
+            var pct=(val-hmMn)/(hmMx-hmMn);
+            var alpha=0.08+pct*0.88;
+            hm.innerHTML+='<div class="hm-cell" style="background:rgba(255,45,45,'+alpha.toFixed(2)+')" title="'+val+' incidents"></div>';
+        });
+    });
+
+    /* FILTER (cosmetic) */
+    window.setFilter=function(btn,yr){
+        document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+        btn.classList.add('active');
+    };
+})();
+</script>
+</body>
+</html>

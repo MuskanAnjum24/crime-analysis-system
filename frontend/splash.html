@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Analytics | Loading</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg: #04060d;
+            --red: #ff2d2d;
+            --red-glow: rgba(255,45,45,0.45);
+            --red-dim: rgba(255,45,45,0.08);
+            --red-border: rgba(255,45,45,0.22);
+            --text-bright: #e8f0ff;
+            --text-dim: #3a4d6a;
+            --border: rgba(255,255,255,0.04);
+            --green: #00ff88;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html, body {
+            width:100%; height:100%;
+            overflow:hidden;
+            background: var(--bg);
+            color: var(--text-bright);
+            font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+        }
+
+        /* CANVAS */
+        #c { position:fixed; inset:0; z-index:0; }
+
+        /* GRID */
+        .grid {
+            position:fixed; inset:0; z-index:1;
+            background-image:
+                linear-gradient(rgba(255,45,45,0.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,45,45,0.018) 1px, transparent 1px);
+            background-size: 55px 55px;
+        }
+
+        /* SCANLINES */
+        .scanlines {
+            position:fixed; inset:0; z-index:2; pointer-events:none;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+            );
+        }
+
+        /* SCANNER BEAM */
+        .beam {
+            position:fixed; left:0; right:0; height:2px; z-index:3;
+            background: linear-gradient(90deg,
+                transparent 0%, rgba(255,45,45,0.0) 20%,
+                rgba(255,45,45,0.6) 50%,
+                rgba(255,45,45,0.0) 80%, transparent 100%
+            );
+            top:-2px;
+            animation: beamSweep 3.5s linear infinite;
+        }
+        @keyframes beamSweep {
+            0%  { top:-2px; opacity:0; }
+            3%  { opacity:1; }
+            97% { opacity:1; }
+            100%{ top:100vh; opacity:0; }
+        }
+
+        /* CORNERS */
+        .cm { position:fixed; width:44px; height:44px; z-index:5; }
+        .cm.tl{ top:20px;    left:20px;    border-top:1px solid var(--red-border); border-left:1px solid var(--red-border); }
+        .cm.tr{ top:20px;    right:20px;   border-top:1px solid var(--red-border); border-right:1px solid var(--red-border); }
+        .cm.bl{ bottom:20px; left:20px;    border-bottom:1px solid var(--red-border); border-left:1px solid var(--red-border); }
+        .cm.br{ bottom:20px; right:20px;   border-bottom:1px solid var(--red-border); border-right:1px solid var(--red-border); }
+
+        /* HUD TOP */
+        .hud-top {
+            position:fixed; top:0; left:0; right:0; z-index:6;
+            padding:13px 28px;
+            display:flex; justify-content:space-between; align-items:center;
+            border-bottom:1px solid var(--border);
+            background:rgba(4,6,13,0.5);
+        }
+
+        .ht {
+            font-family:'JetBrains Mono','Courier New',monospace;
+            font-size:9px; letter-spacing:3px;
+            color:var(--text-dim); text-transform:uppercase;
+        }
+
+        .ht-live {
+            font-family:'JetBrains Mono','Courier New',monospace;
+            font-size:9px; letter-spacing:3px;
+            color:var(--red); text-transform:uppercase;
+            display:flex; align-items:center; gap:8px;
+        }
+        .ht-live::before {
+            content:''; width:6px; height:6px;
+            background:var(--red); border-radius:50%;
+            box-shadow:0 0 8px var(--red);
+            animation:blink 1.2s ease infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+
+        /* HUD BOTTOM */
+        .hud-bot {
+            position:fixed; bottom:0; left:0; right:0; z-index:6;
+            padding:13px 28px;
+            display:flex; justify-content:space-between; align-items:center;
+            border-top:1px solid var(--border);
+            background:rgba(4,6,13,0.5);
+        }
+
+        /* SPLASH CONTENT */
+        .splash {
+            position:relative; z-index:4;
+            width:100%; height:100%;
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:center;
+        }
+
+        /* LOGO */
+        .logo-wrap {
+            position:relative; width:150px; height:150px;
+            display:flex; align-items:center; justify-content:center;
+            margin-bottom:40px;
+            opacity:0;
+            animation:riseIn 0.9s cubic-bezier(0.16,1,0.3,1) 0.2s forwards;
+        }
+        @keyframes riseIn {
+            from{ opacity:0; transform:translateY(18px) scale(0.92); }
+            to  { opacity:1; transform:translateY(0) scale(1); }
+        }
+
+        .ring-glow {
+            position:absolute; inset:-24px; border-radius:50%;
+            background:radial-gradient(circle, rgba(255,45,45,0.1) 0%, transparent 70%);
+            animation:glowPulse 2s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%,100%{ transform:scale(1); opacity:0.8; }
+            50%    { transform:scale(1.15); opacity:0.4; }
+        }
+
+        .ring-outer {
+            position:absolute; inset:0; border-radius:50%;
+            border:1px dashed rgba(255,45,45,0.2);
+            animation:spin 10s linear infinite;
+        }
+        .ring-outer::before {
+            content:''; position:absolute; top:-3px; left:50%;
+            transform:translateX(-50%);
+            width:6px; height:6px;
+            background:var(--red); border-radius:50%;
+            box-shadow:0 0 8px var(--red);
+        }
+
+        .ring-inner {
+            position:absolute; inset:16px; border-radius:50%;
+            border:1px solid rgba(255,45,45,0.1);
+            border-top-color:rgba(255,45,45,0.5);
+            animation:spin 4s linear infinite reverse;
+        }
+        @keyframes spin{ to{ transform:rotate(360deg); } }
+
+        .logo-core {
+            width:80px; height:80px; position:relative;
+            display:flex; align-items:center; justify-content:center;
+            background:rgba(255,45,45,0.06);
+            border:1px solid var(--red-border);
+            clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+            box-shadow:0 0 30px rgba(255,45,45,0.15), inset 0 0 20px rgba(255,45,45,0.05);
+        }
+        .logo-core::before {
+            content:''; position:absolute; inset:10px;
+            background:var(--red);
+            clip-path:polygon(50% 0%, 0% 100%, 100% 100%);
+            animation:corePulse 2s ease-in-out infinite;
+        }
+        @keyframes corePulse {
+            0%,100%{ opacity:1; transform:scale(1); }
+            50%    { opacity:0.55; transform:scale(0.85); }
+        }
+
+        /* TITLE */
+        .title {
+            font-family:'Rajdhani','Segoe UI',sans-serif;
+            font-size:clamp(28px,5.5vw,66px);
+            font-weight:700; letter-spacing:16px;
+            text-transform:uppercase; text-align:center;
+            color:var(--text-bright); line-height:1;
+            margin-bottom:10px;
+            opacity:0;
+            animation:riseIn 0.9s 0.42s forwards;
+        }
+        .title .red {
+            color:var(--red);
+            text-shadow:0 0 40px var(--red-glow);
+        }
+
+        /* SUBTITLE */
+        .subtitle {
+            font-family:'JetBrains Mono','Courier New',monospace;
+            font-size:10px; letter-spacing:6px;
+            color:var(--text-dim); text-transform:uppercase;
+            margin-bottom:46px;
+            opacity:0;
+            animation:riseIn 0.9s 0.62s forwards;
+        }
+
+        /* BOOT LOG */
+        .boot-log {
+            width:min(360px,80vw); margin-bottom:26px;
+            opacity:0; animation:riseIn 0.9s 0.78s forwards;
+        }
+        .log-row {
+            display:flex; align-items:center; gap:12px;
+            font-family:'JetBrains Mono','Courier New',monospace;
+            font-size:9px; letter-spacing:1.5px;
+            color:var(--text-dim); text-transform:uppercase;
+            padding:6px 0; border-bottom:1px solid var(--border);
+            opacity:0; transform:translateX(-8px);
+            transition:opacity 0.35s ease, transform 0.35s ease;
+        }
+        .log-row.show{ opacity:1; transform:translateX(0); }
+
+        .ltag {
+            padding:2px 7px; font-size:8px; border:1px solid;
+            flex-shrink:0; letter-spacing:1px;
+        }
+        .ltag.ok  { color:var(--green); border-color:rgba(0,255,136,0.3); background:rgba(0,255,136,0.05); }
+        .ltag.inf { color:#4a9eff;      border-color:rgba(74,158,255,0.3); background:rgba(74,158,255,0.05); }
+        .ltag.auth{ color:var(--red);   border-color:var(--red-border);    background:var(--red-dim); }
+
+        /* PROGRESS */
+        .prog-wrap {
+            width:min(360px,80vw);
+            opacity:0; animation:riseIn 0.9s 0.88s forwards;
+        }
+        .prog-head{ display:flex; justify-content:space-between; margin-bottom:8px; }
+        .prog-lbl {
+            font-family:'JetBrains Mono','Courier New',monospace;
+            font-size:8px; letter-spacing:3px;
+            color:var(--text-dim); text-transform:uppercase;
+        }
+        .prog-num {
+            font-family:'Rajdhani','Segoe UI',sans-serif;
+            font-size:18px; font-weight:700; color:var(--red); line-height:1;
+        }
+        .prog-track{ height:3px; background:rgba(255,255,255,0.05); overflow:hidden; }
+        .prog-fill {
+            height:100%; background:var(--red);
+            box-shadow:0 0 12px var(--red-glow);
+            width:0%; transition:width 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        /* TAGLINE */
+        .tags {
+            display:flex; gap:24px; margin-top:30px;
+            opacity:0; animation:riseIn 0.9s 1s forwards;
+        }
+        .tag-pill {
+            font-family:'JetBrains Mono','Courier New',monospace;
+            font-size:8px; letter-spacing:3px;
+            color:var(--text-dim); text-transform:uppercase;
+            display:flex; align-items:center; gap:8px;
+        }
+        .tag-pill::before {
+            content:''; width:4px; height:4px;
+            background:var(--red); border-radius:50%;
+            box-shadow:0 0 6px var(--red);
+        }
+
+        /* PAGE OUT */
+        body.out{ animation:pageOut 0.55s ease forwards; }
+        @keyframes pageOut{ to{ opacity:0; transform:scale(1.015); } }
+    </style>
+</head>
+<body>
+
+<canvas id="c" style="pointer-events:none;"></canvas>
+<div class="grid" style="pointer-events:none;"></div>
+<div class="scanlines"></div>
+<div class="beam"></div>
+
+<div class="cm tl"></div>
+<div class="cm tr"></div>
+<div class="cm bl"></div>
+<div class="cm br"></div>
+
+<!-- HUD Top -->
+<div class="hud-top">
+    <span class="ht">SYS — CRIME ANALYTICS v2.0</span>
+    <span class="ht-live">INITIALIZING SYSTEM</span>
+    <span class="ht" id="clock">--:--:--</span>
+</div>
+
+<!-- HUD Bottom -->
+<div class="hud-bot">
+    <span class="ht">KIIT UNIVERSITY · SCE · 2020</span>
+    <span class="ht">MCI 2014–2019 · 140K RECORDS</span>
+    <span class="ht">CLASSIFIED PLATFORM</span>
+</div>
+
+<!-- SPLASH -->
+<div class="splash">
+
+    <div class="logo-wrap">
+        <div class="ring-glow"></div>
+        <div class="ring-outer"></div>
+        <div class="ring-inner"></div>
+        <div class="logo-core"></div>
+    </div>
+
+    <div class="title">CRIME&nbsp;<span class="red">ANALYTICS</span></div>
+    <div class="subtitle">// Advanced Spatial Intelligence Platform</div>
+
+    <div class="boot-log">
+        <div class="log-row" id="l0"><span class="ltag inf">INFO</span>Booting system modules...</div>
+        <div class="log-row" id="l1"><span class="ltag ok">OK</span>Dataset connected — 140,005 records</div>
+        <div class="log-row" id="l2"><span class="ltag ok">OK</span>Prophet forecasting model loaded</div>
+        <div class="log-row" id="l3"><span class="ltag ok">OK</span>K-Means clustering engine ready</div>
+        <div class="log-row" id="l4"><span class="ltag auth">AUTH</span>Redirecting to home page...</div>
+    </div>
+
+    <div class="prog-wrap">
+        <div class="prog-head">
+            <span class="prog-lbl">Boot Progress</span>
+            <span class="prog-num" id="pct">0%</span>
+        </div>
+        <div class="prog-track">
+            <div class="prog-fill" id="bar"></div>
+        </div>
+    </div>
+
+    <div class="tags">
+        <span class="tag-pill">SECURE</span>
+        <span class="tag-pill">ANALYTICAL</span>
+        <span class="tag-pill">TRUSTED</span>
+    </div>
+
+</div>
+
+<script>
+(function(){
+
+    /* CLOCK */
+    function tick(){
+        var n=new Date();
+        document.getElementById('clock').textContent=
+            String(n.getHours()).padStart(2,'0')+':'+
+            String(n.getMinutes()).padStart(2,'0')+':'+
+            String(n.getSeconds()).padStart(2,'0');
+    }
+    tick(); setInterval(tick,1000);
+
+    /* CANVAS PARTICLES */
+    var cv=document.getElementById('c'), cx=cv.getContext('2d');
+    function rsz(){ cv.width=window.innerWidth; cv.height=window.innerHeight; }
+    rsz(); window.addEventListener('resize',rsz);
+
+    var pts=[];
+    for(var i=0;i<75;i++) pts.push({
+        x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight,
+        vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28,
+        r:Math.random()*1.1+.3, o:Math.random()*.22+.04
+    });
+
+    function draw(){
+        cx.clearRect(0,0,cv.width,cv.height);
+        for(var i=0;i<pts.length;i++){
+            var p=pts[i]; p.x+=p.vx; p.y+=p.vy;
+            if(p.x<0||p.x>cv.width)p.vx*=-1;
+            if(p.y<0||p.y>cv.height)p.vy*=-1;
+            cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+            cx.fillStyle='rgba(255,45,45,'+p.o+')'; cx.fill();
+        }
+        for(var i=0;i<pts.length;i++) for(var j=i+1;j<pts.length;j++){
+            var dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+            if(d<120){
+                cx.beginPath();
+                cx.strokeStyle='rgba(255,45,45,'+(0.032*(1-d/120))+')';
+                cx.lineWidth=.5; cx.moveTo(pts[i].x,pts[i].y); cx.lineTo(pts[j].x,pts[j].y); cx.stroke();
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+
+    /* BOOT SEQUENCE */
+    var logs=['l0','l1','l2','l3','l4'];
+    var targets=[12,32,58,80,96];
+    var bar=document.getElementById('bar'), pct=document.getElementById('pct');
+    var step=0;
+
+    function next(){
+        if(step<logs.length){
+            document.getElementById(logs[step]).classList.add('show');
+            bar.style.width=targets[step]+'%';
+            pct.textContent=targets[step]+'%';
+            step++; setTimeout(next,480);
+        } else {
+            setTimeout(function(){ bar.style.width='100%'; pct.textContent='100%'; },120);
+            setTimeout(function(){
+                document.body.classList.add('out');
+                setTimeout(function(){ window.location.href='login.html'; },580);
+            },900);
+        }
+    }
+    setTimeout(next,900);
+
+})();
+</script>
+</body>
+</html>

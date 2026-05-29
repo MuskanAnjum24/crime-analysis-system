@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Analytics | Services</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+        :root{--bg:#04060d;--bg2:#070b14;--red:#ff2d2d;--red-dim:rgba(255,45,45,0.08);--red-glow:rgba(255,45,45,0.4);--red-border:rgba(255,45,45,0.2);--text:#c8d8f0;--text-dim:#3d5070;--text-bright:#e8f0ff;--border:rgba(255,255,255,0.05);--green:#00ff88;--orange:#ffaa00;--blue:#4a9eff;}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+        html{scroll-behavior:smooth;}
+        body{background:var(--bg);color:var(--text);font-family:'Rajdhani','Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;cursor: auto;}
+        .cursor{width:10px;height:10px;background:var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:screen;}
+        .cursor-ring{width:30px;height:30px;border:1px solid rgba(255,45,45,0.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+        #bgc{position:fixed;inset:0;z-index:0;}
+        .grid{position:fixed;inset:0;z-index:1;background-image:linear-gradient(rgba(255,45,45,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,45,0.015) 1px,transparent 1px);background-size:55px 55px;}
+        body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9990;}
+        nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid var(--border);background:rgba(4,6,13,0.85);backdrop-filter:blur(20px);}
+        .logo{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:6px;text-transform:uppercase;text-decoration:none;color:var(--text-bright);display:flex;align-items:center;gap:10px;}
+        .logo-icon{width:26px;height:26px;border:1px solid var(--red);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
+        .logo-icon::before{content:'';position:absolute;inset:4px;background:var(--red);clip-path:polygon(50% 0%,0% 100%,100% 100%);animation:lp 3s ease-in-out infinite;}
+        @keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .logo span{color:var(--red);}
+        .nav-links{display:flex;gap:2px;}
+        .nl{font-family:'JetBrains Mono','Courier New',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--text-dim);padding:7px 14px;border:1px solid transparent;transition:all .3s;cursor:pointer;}
+        .nl:hover{color:var(--text-bright);border-color:var(--red-border);background:var(--red-dim);}
+        .nl.active{color:var(--red);border-color:var(--red-border);background:var(--red-dim);}
+        .nav-right{display:flex;align-items:center;}
+        .status{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;display:flex;align-items:center;gap:7px;}
+        .status::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:blink 1.5s ease infinite;}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+        .page{position:relative;z-index:2;padding:0 5% 80px;max-width:1400px;margin:0 auto;}
+        .page-header{padding:44px 0 40px;border-bottom:1px solid var(--border);margin-bottom:60px;display:flex;justify-content:space-between;align-items:flex-end;}
+        .page-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:10px;display:block;}
+        .page-title{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,4vw,52px);font-weight:700;text-transform:uppercase;letter-spacing:4px;color:var(--text-bright);line-height:1;}
+        .page-title span{color:var(--red);}
+        .page-meta{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;text-align:right;line-height:2;}
+
+        /* HERO BANNER */
+        .hero-banner{
+            background:rgba(7,11,20,0.9);
+            border:1px solid var(--red-border);
+            padding:48px 52px;
+            margin-bottom:60px;
+            position:relative;
+            clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));
+            overflow:hidden;
+        }
+        .hero-banner::before{content:'';position:absolute;top:-1px;left:-1px;width:50px;height:50px;border-top:2px solid var(--red);border-left:2px solid var(--red);}
+        .hero-banner::after{content:'';position:absolute;bottom:-1px;right:-1px;width:50px;height:50px;border-bottom:2px solid var(--red);border-right:2px solid var(--red);}
+        .hero-banner-inner{display:flex;justify-content:space-between;align-items:center;gap:40px;}
+        .hero-banner-text{}
+        .banner-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:14px;display:block;}
+        .banner-title{font-family:'Rajdhani',sans-serif;font-size:clamp(22px,3vw,40px);font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--text-bright);line-height:1.1;margin-bottom:16px;}
+        .banner-desc{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--text-dim);line-height:2;max-width:540px;text-transform:uppercase;}
+        .banner-cta{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:14px 28px;background:var(--red);color:white;text-decoration:none;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:5px;text-transform:uppercase;cursor:none;transition:all .3s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));}
+        .banner-cta:hover{box-shadow:0 0 20px var(--red-glow);transform:translateY(-2px);}
+        .banner-stats{display:flex;flex-direction:column;gap:16px;flex-shrink:0;}
+        .banner-stat{text-align:right;}
+        .banner-stat-val{font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--text-bright);line-height:1;}
+        .banner-stat-val span{color:var(--red);}
+        .banner-stat-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+
+        /* SERVICES GRID */
+        .section-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:16px;}
+        .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+        .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:60px;}
+        .svc-card{background:rgba(7,11,20,0.9);border:1px solid var(--border);padding:30px 28px;position:relative;transition:all .4s;cursor:none;overflow:hidden;}
+        .svc-card::before{content:'';position:absolute;top:0;left:0;width:0;height:2px;background:var(--red);transition:width .4s ease;}
+        .svc-card:hover{border-color:var(--red-border);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,0.4);}
+        .svc-card:hover::before{width:100%;}
+        .svc-icon{width:44px;height:44px;border:1px solid var(--red-border);background:var(--red-dim);display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:var(--red);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+        .svc-num{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px;}
+        .svc-title{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-bright);margin-bottom:12px;line-height:1.1;}
+        .svc-desc{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--text-dim);line-height:2;text-transform:uppercase;}
+        .svc-tag{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--red);text-transform:uppercase;border:1px solid var(--red-border);background:var(--red-dim);padding:5px 12px;}
+
+        /* TECH STACK */
+        .tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:60px;}
+        .tech-card{background:rgba(7,11,20,0.9);border:1px solid var(--border);padding:20px;text-align:center;transition:all .3s;cursor:none;}
+        .tech-card:hover{border-color:var(--red-border);background:var(--red-dim);}
+        .tech-name{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-bright);margin-bottom:6px;}
+        .tech-ver{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+        .tech-type{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--red);text-transform:uppercase;margin-top:8px;}
+
+        /* PROCESS STEPS */
+        .process-row{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:60px;position:relative;}
+        .process-row::before{content:'';position:absolute;top:28px;left:10%;right:10%;height:1px;background:var(--border);z-index:0;}
+        .process-step{position:relative;z-index:1;text-align:center;padding:0 12px;}
+        .step-circle{width:56px;height:56px;border:1px solid var(--red-border);background:var(--bg);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--red);position:relative;}
+        .step-circle::after{content:'';position:absolute;inset:-6px;border:1px dashed rgba(255,45,45,0.15);animation:spinSlow 12s linear infinite;}
+        @keyframes spinSlow{to{transform:rotate(360deg);}}
+        .step-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-bright);margin-bottom:8px;}
+        .step-desc{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;line-height:1.9;}
+
+        footer{position:relative;z-index:2;border-top:1px solid var(--border);padding:12px 5%;display:flex;justify-content:space-between;align-items:center;background:rgba(4,6,13,.6);}
+        footer span{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+        @media(max-width:1024px){.services-grid{grid-template-columns:1fr 1fr;}.tech-grid{grid-template-columns:1fr 1fr;}.process-row{grid-template-columns:1fr;gap:20px;}.process-row::before{display:none;}}
+        @media(max-width:600px){.services-grid{grid-template-columns:1fr;}.hero-banner-inner{flex-direction:column;}.banner-stats{flex-direction:row;}}
+
+        /* ENSURE NAV LINKS ARE ALWAYS CLICKABLE */
+        nav a, nav .nav-link, nav .nl, nav .btn-login, nav .back-link {
+            pointer-events: all !important;
+            cursor: pointer !important;
+            position: relative;
+            z-index: 200;
+        }
+        a { pointer-events: all !important; }
+        .cap-card, .stat-card { cursor: pointer !important; pointer-events: all !important; }
+    </style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<canvas id="bgc" style="pointer-events:none;"></canvas>
+<div class="grid" style="pointer-events:none;"></div>
+
+<nav>
+    <a href="index.html" class="logo"><div class="logo-icon"></div>CRIME <span>ANALYTICS</span></a>
+    <div class="nav-links">
+        <a href="index.html"      class="nl">Home</a>
+        <a href="analysis.html"   class="nl">Analysis</a>
+        <a href="prediction.html" class="nl">Prediction</a>
+        <a href="services.html"   class="nl active">Services</a>
+        <a href="contact.html"    class="nl">Contact</a>
+        <a href="login.html"      class="nl">Login</a>
+        <a href="register.html"   class="nl">Register</a>
+    </div>
+    <div class="nav-right"><div class="status">PLATFORM ACTIVE</div></div>
+</nav>
+
+<div class="page">
+    <div class="page-header">
+        <div>
+            <span class="page-tag">// Intelligence Capabilities</span>
+            <div class="page-title">Our <span>Services</span><br>&amp; Capabilities</div>
+        </div>
+        <div class="page-meta">KIIT UNIVERSITY · CSE DEPT<br>BACHELOR'S PROJECT · 2020<br>TORONTO CRIME INTELLIGENCE</div>
+    </div>
+
+    <!-- HERO BANNER -->
+    <div class="hero-banner">
+        <div class="hero-banner-inner">
+            <div class="hero-banner-text">
+                <span class="banner-tag">// Platform Overview</span>
+                <div class="banner-title">Advanced ML-Powered<br>Crime Intelligence System</div>
+                <div class="banner-desc">Built on 5 years of Toronto MCI data spanning 140,000+ incidents. Combining ARIMA, SARIMA, Prophet time-series forecasting with Random Forest classification and K-Means spatial clustering.</div>
+                <a href="prediction.html" class="banner-cta">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    TRY PREDICTION ENGINE
+                </a>
+            </div>
+            <div class="banner-stats">
+                <div class="banner-stat">
+                    <div class="banner-stat-val">140<span>K+</span></div>
+                    <div class="banner-stat-lbl">Crime Records</div>
+                </div>
+                <div class="banner-stat">
+                    <div class="banner-stat-val">15<span>.76</span></div>
+                    <div class="banner-stat-lbl">Prophet RMSE</div>
+                </div>
+                <div class="banner-stat">
+                    <div class="banner-stat-val">0<span>.73</span></div>
+                    <div class="banner-stat-lbl">Silhouette Score</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE SERVICES -->
+    <div class="section-label">01 — Core Intelligence Services</div>
+    <div class="services-grid">
+        <div class="svc-card">
+            <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="svc-num">SERVICE 01</div>
+            <div class="svc-title">Time Series<br>Forecasting</div>
+            <div class="svc-desc">Prophet and SARIMAX models generate monthly crime volume predictions. Prophet achieves MSE 248.27 vs SARIMAX 290.11 — 14% improvement over baseline.</div>
+            <span class="svc-tag"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>PROPHET · ARIMA · SARIMA</span>
+        </div>
+        <div class="svc-card">
+            <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div class="svc-num">SERVICE 02</div>
+            <div class="svc-title">Spatial Hotspot<br>Detection</div>
+            <div class="svc-desc">K-Means clustering with PCA dimensionality reduction identifies crime hotspot zones. Best silhouette score of 0.730 achieved at k=2 clusters across 140 neighbourhoods.</div>
+            <span class="svc-tag"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>K-MEANS · PCA · SPATIAL</span>
+        </div>
+        <div class="svc-card">
+            <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div class="svc-num">SERVICE 03</div>
+            <div class="svc-title">Crime Type<br>Classification</div>
+            <div class="svc-desc">Random Forest classifier predicts MCI crime categories — Assault, B&amp;E, Auto Theft, Robbery, Theft Over — achieving 58.38% accuracy across 5 classes.</div>
+            <span class="svc-tag"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>RANDOM FOREST · MCI · 58.38%</span>
+        </div>
+        <div class="svc-card">
+            <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+            <div class="svc-num">SERVICE 04</div>
+            <div class="svc-title">Pattern<br>Analysis</div>
+            <div class="svc-desc">Exploratory data analysis reveals temporal, spatial and categorical crime patterns. Peak summer months, night-hour assault spikes and neighbourhood clusters fully visualized.</div>
+            <span class="svc-tag"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>EDA · SEABORN · MATPLOTLIB</span>
+        </div>
+        <div class="svc-card">
+            <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="svc-num">SERVICE 05</div>
+            <div class="svc-title">Real-Time<br>Risk Assessment</div>
+            <div class="svc-desc">Input neighbourhood, hour, day, premise type and month to receive instant risk scoring. Outputs top 3 likely crime types, risk level badge and police division assignment.</div>
+            <span class="svc-tag"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>REAL-TIME · RISK SCORE</span>
+        </div>
+        <div class="svc-card">
+            <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div class="svc-num">SERVICE 06</div>
+            <div class="svc-title">Statistical<br>Reporting</div>
+            <div class="svc-desc">Comprehensive dashboards visualizing MCI category distributions, yearly trends, premise-type breakdowns and top neighbourhood crime indices for law enforcement reporting.</div>
+            <span class="svc-tag"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>DASHBOARD · REPORTS</span>
+        </div>
+    </div>
+
+    <!-- TECH STACK -->
+    <div class="section-label">02 — Technology Stack</div>
+    <div class="tech-grid">
+        <div class="tech-card"><div class="tech-name">Python</div><div class="tech-ver">v3.7.7</div><div class="tech-type">Core Language</div></div>
+        <div class="tech-card"><div class="tech-name">Prophet</div><div class="tech-ver">fbprophet</div><div class="tech-type">Time Series</div></div>
+        <div class="tech-card"><div class="tech-name">Scikit-Learn</div><div class="tech-ver">sklearn</div><div class="tech-type">ML Framework</div></div>
+        <div class="tech-card"><div class="tech-name">Statsmodels</div><div class="tech-ver">ARIMA/SARIMAX</div><div class="tech-type">Time Series</div></div>
+        <div class="tech-card"><div class="tech-name">Pandas</div><div class="tech-ver">NumPy</div><div class="tech-type">Data Processing</div></div>
+        <div class="tech-card"><div class="tech-name">Matplotlib</div><div class="tech-ver">Seaborn</div><div class="tech-type">Visualization</div></div>
+        <div class="tech-card"><div class="tech-name">Jupyter</div><div class="tech-ver">v5.7.8</div><div class="tech-type">Development</div></div>
+        <div class="tech-card"><div class="tech-name">Kaggle MCI</div><div class="tech-ver">2014–2019</div><div class="tech-type">Dataset</div></div>
+    </div>
+
+    <!-- PROCESS -->
+    <div class="section-label">03 — Analysis Pipeline</div>
+    <div class="process-row">
+        <div class="process-step">
+            <div class="step-circle">01</div>
+            <div class="step-title">Data Ingestion</div>
+            <div class="step-desc">Load Toronto MCI CSV · 140,005 records · 2014–2019 · Pandas DataFrame</div>
+        </div>
+        <div class="process-step">
+            <div class="step-circle">02</div>
+            <div class="step-title">Preprocessing</div>
+            <div class="step-desc">Clean nulls · Encode categories · Feature engineering · Temporal extraction</div>
+        </div>
+        <div class="process-step">
+            <div class="step-circle">03</div>
+            <div class="step-title">EDA</div>
+            <div class="step-desc">Distribution analysis · Seaborn heatmaps · Correlation matrices · Trend plots</div>
+        </div>
+        <div class="process-step">
+            <div class="step-circle">04</div>
+            <div class="step-title">Modelling</div>
+            <div class="step-desc">ARIMA · SARIMA · SARIMAX · Prophet · Random Forest · K-Means + PCA</div>
+        </div>
+        <div class="process-step">
+            <div class="step-circle">05</div>
+            <div class="step-title">Evaluation</div>
+            <div class="step-desc">MSE · RMSE · Accuracy · Silhouette score · Model comparison</div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>KIIT University · School of Computer Engineering · 2020</span>
+    <span>Amrit · Arpan · Avirupa · Krishnendu</span>
+    <span>Services v2.0</span>
+</footer>
+
+<script>
+(function(){
+    var cur=document.getElementById('cur'),ring=document.getElementById('ring'),mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+    (function ar(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+    document.querySelectorAll('a,button').forEach(function(el){el.addEventListener('mouseenter',function(){cur.style.width='18px';cur.style.height='18px';ring.style.width='50px';ring.style.height='50px';});el.addEventListener('mouseleave',function(){cur.style.width='10px';cur.style.height='10px';ring.style.width='30px';ring.style.height='30px';});});
+    var cv=document.getElementById('bgc'),cx=cv.getContext('2d');
+    function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight;}rsz();window.addEventListener('resize',rsz);
+    var pts=[];for(var i=0;i<70;i++)pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1+.3,o:Math.random()*.2+.04});
+    function drawBg(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle='rgba(255,45,45,'+p.o+')';cx.fill();});for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){var dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){cx.beginPath();cx.strokeStyle='rgba(255,45,45,'+(0.03*(1-d/110))+')';cx.lineWidth=.5;cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke();}}requestAnimationFrame(drawBg);}drawBg();
+})();
+</script>
+</body>
+</html>
